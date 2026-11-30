@@ -1,0 +1,5 @@
+# Mac Finder files
+.DS_Store
+
+# R session history
+.Rhistory
