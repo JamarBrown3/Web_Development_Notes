@@ -46,6 +46,7 @@
       <li><a href="#cascade-style-sheets-syntax">Cascade Style Sheets Syntax</a></li>
       <li><a href="#css-syntax-outline">CSS Syntax Outline</a></li>
       <li><a href="#css-selectors">CSS Selectors</a></li>
+      <li><a href="#react-css-selectors-and-pseudo-elements">React JSX Selectors &amp; CSS Pseudo-Elements</a></li>
       <li><a href="#css-units">CSS Units</a></li>
       <li><a href="#relative-lengths">Relative Lengths</a></li>
       <li><a href="#absolute-lengths">Absolute Lengths</a></li>
@@ -105,8 +106,9 @@
   <h2 id="how-where-to-use-css">How/Where to Use CSS </h2>
 
   <div class="div_p">
-    <p>CSS offers superior styling capabilities compared to HTML, enables responsive design for multiple devices, and
-      follows modern web standards for future browser compatibility.</p>
+    <p>There are three ways to add CSS to a page: inline with the style attribute, internal with a &lt;style&gt; tag,
+      and external with a &lt;link&gt; to a .css file. External is the one to use for real sites, because one file
+      styles every page. @import is a fourth way, shown last.</p>
   </div>
 
 
@@ -258,9 +260,12 @@
 
     <p> <img src="images/css-rule.png" alt="cssImage"></p><br><br>
 
-    <p>The cascading portion means that a style applied to a parent element will also apply to all children elements
-      within the parent. For example, setting the color of body text will mean all headings and paragraphs within the
-      body will also be the same color.<br><br>
+    <p>Two ideas are easy to mix up. <strong>Inheritance</strong> means some styles set on a parent are passed down to
+      the elements inside it. For example, setting the color on body makes the headings and paragraphs inside it that
+      color too. Text styles like color and font are passed down; box styles like border, padding and background are
+      not. <strong>The cascade</strong> is how the browser picks a winner when several rules set the same property on
+      the same element: the more specific selector wins, and if they are equally specific, the rule written last
+      wins.<br><br>
 
       Basic style sheets usually modify the appearance of html tags such as &lt;body&gt; and &lt;p&gt;. When using CSS
       files or style sheets within the header, we can also define classes of styles and
@@ -526,6 +531,135 @@
 <span>&lt;/html&gt;</span>
   </pre>
 
+  <h2 id="react-css-selectors-and-pseudo-elements">React JSX Selectors &amp; CSS Pseudo-Elements</h2>
+
+  <div class="div_p">
+    <p><strong>Debugging lesson from Fast React Pizza Co.:</strong> one space changes which element CSS selects. In React you write <code>className</code> instead of <code>class</code>, but the browser still reads it as a normal HTML class, so normal CSS selectors work.</p>
+    <p><strong>Three selectors to remember:</strong> <code>.header</code> matches any element with the class <code>header</code>. <code>h1.header</code> matches an <code>h1</code> that has that class itself (no space). <code>.header h1</code> matches an <code>h1</code> somewhere inside an element with that class (with a space).</p>
+  </div>
+
+  <h3>Header.jsx: className on the h1 itself</h3>
+
+  <pre class="mycodereact">
+<span>// In React, className sets the HTML class attribute.</span>
+<span>const Header = () =&gt; {</span>
+<span>  return &lt;h1 className="header"&gt;Fast React Pizza Co.&lt;/h1&gt;;</span>
+<span>};</span>
+<span></span>
+<span>export default Header;</span>
+  </pre>
+
+  <h3>CSS: the heading with a line on each side</h3>
+
+  <div class="div_p">
+    <p>Change <code>--header-color</code> to your color. The heading and both lines read it, so you only change it in one place. The lines stay at the far left and right edges, like the Fast React Pizza project.</p>
+  </div>
+
+  <pre class="mycodecss">
+<span>/* The h1 ITSELF has the header class, so there is no space. */</span>
+<span>h1.header {</span>
+<span>  --header-color: #edc84b; /* put your color here */</span>
+<span>  position: relative;      /* the lines are placed inside the heading */</span>
+<span>  color: var(--header-color);</span>
+<span>  text-transform: uppercase;</span>
+<span>  text-align: center;</span>
+<span>  font-size: 5.2rem;</span>
+<span>  font-weight: 300;</span>
+<span>  letter-spacing: 3px;</span>
+<span>}</span>
+<span></span>
+<span>/* Two lines, one on each side of the heading. */</span>
+<span>h1.header::before,</span>
+<span>h1.header::after {</span>
+<span>  content: "";             /* without content, the lines do not appear */</span>
+<span>  position: absolute;</span>
+<span>  top: 50%;</span>
+<span>  width: 12rem;</span>
+<span>  height: 3px;</span>
+<span>  background-color: var(--header-color);</span>
+<span>  transform: translateY(-50%);</span>
+<span>}</span>
+<span></span>
+<span>h1.header::before {</span>
+<span>  left: 0;</span>
+<span>}</span>
+<span></span>
+<span>h1.header::after {</span>
+<span>  right: 0;</span>
+<span>}</span>
+  </pre>
+
+  <div class="div_p">
+    <p><strong>How the lines work:</strong> <code>::before</code> and <code>::after</code> add two extra boxes without any extra JSX. <code>content: ""</code> is what makes them appear. <code>height</code>, <code>width</code> and <code>background-color</code> turn each box into a line. <code>position: relative</code> on the heading means <code>left: 0</code> and <code>right: 0</code> line up with the heading's edges. <code>top: 50%</code> with <code>translateY(-50%)</code> puts each line exactly in the middle.</p>
+    <p><strong>Pseudo-element or pseudo-class:</strong> <code>::before</code> and <code>::after</code> are pseudo-elements (two colons). <code>:hover</code> is a pseudo-class (one colon). They are different things.</p>
+  </div>
+
+  <h3>CSS: the same heading that never covers the text</h3>
+
+  <div class="div_p">
+    <p>In the version above, the lines stay 12rem wide even on a phone, so they slide under the words. In this version the lines sit beside the words and get shorter when space is tight. Tested at 375px and 1280px: the lines never touch the text.</p>
+  </div>
+
+  <pre class="mycodecss">
+<span>/* Same look, but the lines sit beside the words and shrink when space</span>
+<span>   is tight, so they never cover the text. */</span>
+<span>h1.header {</span>
+<span>  --header-color: #edc84b; /* put your color here */</span>
+<span>  display: flex;</span>
+<span>  align-items: center;</span>
+<span>  justify-content: center;</span>
+<span>  gap: 2.4rem;</span>
+<span>  color: var(--header-color);</span>
+<span>  text-transform: uppercase;</span>
+<span>  text-align: center;</span>
+<span>  font-size: 5.2rem;</span>
+<span>  font-weight: 300;</span>
+<span>  letter-spacing: 3px;</span>
+<span>}</span>
+<span></span>
+<span>h1.header::before,</span>
+<span>h1.header::after {</span>
+<span>  content: "";             /* without content, the lines do not appear */</span>
+<span>  flex: 0 1 12rem;         /* up to 12rem wide, shorter on a small screen */</span>
+<span>  height: 3px;</span>
+<span>  background-color: var(--header-color);</span>
+<span>}</span>
+  </pre>
+
+  <div class="div_p pro-tip">
+    <p><strong>About the sizes:</strong> the Fast React Pizza project sets <code>html { font-size: 62.5%; }</code>, so 1rem is 10px there: 5.2rem is 52px and 12rem is 120px. On a page without that line, 1rem is 16px, so the same CSS makes an 83px heading with 192px lines. Lower the numbers if you use it somewhere else.</p>
+  </div>
+
+  <h3>When .header h1 IS correct</h3>
+
+  <div class="div_p">
+    <p>Only when the class is on a parent and the h1 is inside it.</p>
+  </div>
+
+  <pre class="mycodereact">
+<span>// A different structure: the class is on the parent, not on the h1.</span>
+<span>const Header = () =&gt; {</span>
+<span>  return (</span>
+<span>    &lt;header className="header"&gt;</span>
+<span>      &lt;h1&gt;Fast React Pizza Co.&lt;/h1&gt;</span>
+<span>    &lt;/header&gt;</span>
+<span>  );</span>
+<span>};</span>
+<span></span>
+<span>export default Header;</span>
+  </pre>
+
+  <pre class="mycodecss">
+<span>/* The h1 is INSIDE .header, so there IS a space. */</span>
+<span>.header h1 {</span>
+<span>  color: #edc84b; /* put your color here */</span>
+<span>}</span>
+  </pre>
+
+  <div class="div_p pro-tip">
+    <p><strong>Pro-Tip:</strong> if a CSS rule does nothing, right-click the element and choose Inspect. Check whether the class is on the element itself or on a parent. A space in the selector means "inside". If the same property appears twice in one rule, the last one wins.</p>
+  </div>
+
   <h2 id="css-units">CSS Units</h2>
 
   <div class="div_p">
@@ -605,8 +739,9 @@
   <h2 id="the-css-box-model-broken-down">The CSS Box Model Broken Down</h2>
 
   <div class="div_p">
-    <p>The CSS box model is made up of 5 layers. However, developers usually lump the border and outline together into
-      the same layer so it can be interpreted as only 4 layers.</p>
+    <p>The CSS box model has 4 layers: content, padding, border and margin. An outline is drawn just outside the
+      border, but it takes up no space, so it is not part of the box model. It is listed below because the example
+      draws one.</p>
     <p><img src="images/css_box_model_broken_Down.png" alt="Broken_Down_Css_Box_Model"></p>
 
     <ul>
@@ -617,9 +752,9 @@
       <li><strong>Border:</strong> The layer surrounding the padding layer. Many times this layer will have a small
         width of maybe only 1 pixel. Unlike the padding and margin layers, this layer can be given color and
         style.</li>
-      <li><strong>Outline:</strong> The layer surrounding the border layer. This layer many times is ignored since the
-        border does basically the same job. It can be manipulated in the same way as the border layer and given color
-        and style.</li>
+      <li><strong>Outline (not a layer):</strong> A line drawn just outside the border. Unlike a border, it takes up no
+        space and never moves other elements, which is why browsers use it for the focus ring. It can overlap the
+        margin.</li>
       <li><strong>Margin:</strong> The outermost layer between the target element and its parent element. Adding space
         to the margin will give the visual effect of increasing the content size of the parent element.</li>
     </ul>
@@ -675,13 +810,12 @@
     <p>As you can see from the rendered and styled elements above, the box model follows the same ordering of layers we
       described earlier in this lesson.<br><br>
 
-      From innermost to outermost:<br><br>
+      From innermost to outermost (the red outline in the example sits on top of the margin and takes no space):<br><br>
     <ol>
       <li>Content</li>
       <li>Padding</li>
       <li>Border</li>
-      <li>Outline</li>
-      <li> Margin</li>
+      <li>Margin</li>
     </ol>
     </p>
   </div>
@@ -773,8 +907,9 @@
   <h2 id="width">Width</h2>
 
   <div class="div_p">
-    <p>The default width of an element depends on its display value. Block-level elements have a default width of 100%,
-      consuming the entire horizontal space available. Inline and inline-block elements expand and contract horizontally
+    <p>The default width of an element depends on its display value. Block-level elements have a default width of auto,
+      which fills the space available. This is not the same as width: 100%: with auto, padding and border fit inside
+      the space, while width: 100% plus padding makes the box wider than its parent. Inline and inline-block elements expand and contract horizontally
       to accommodate their content. Inline-level elements cannot have a fixed size, thus the width and height properties
       are only relevant to non-inline elements. To set a specific width for a non-inline element, use the width
       property:</p>
@@ -1109,7 +1244,8 @@
     <ul>
       <li>The CSS position property allows absolute positioning, which provides greater control over where on a page
         elements reside. Specifying an element's position as absolute removes it from the normal flow of elements on the
-        page and positions it according to distance from the top, left, right or bottom margin of its parent element.
+        page and positions it by its distance from the top, left, right or bottom edge of the nearest ancestor that has a
+        position set (relative, absolute, fixed or sticky). If there is none, it is placed against the page.
       </li>
       <li>The z-index property allows a developer to layer overlapping elements. Elements that have higher z-index
         values are displayed in front of elements with lower z-index values.
@@ -1336,8 +1472,8 @@
       </li>
       <li>background-attachment: Background Image - Fixed position: To specify that the background image should be fixed
         (will not scroll with the rest of the page), use the background-attachment property.</li>
-      <li>background-position: Background Image - Set position and no-repeat: Showing the background image only once is
-        also specified by the background-repeat property.</li>
+      <li>background-position: Background Image - Set position: Sets where the background image starts, such as
+        top right or center. Use it with background-repeat: no-repeat to show the image once in that spot.</li>
     </ul>
     </p>
   </div>
@@ -1671,7 +1807,8 @@
 
   <div class="div_p">
     <p>The inline style style="width:20%" illustrates how to set the width of an element on the screen; here, we
-      indicate that the div element should occupy 20 percent of the screen width. The height of an element can be set
+      indicate that the div element should be 20 percent of the width of its parent. Here the parent is the body, so it
+      is about 20 percent of the page. The height of an element can be set
       similarly, using the height property. The height and width values also can be specified as relative or absolute
       lengths. For example:<br><br>
 
@@ -1701,7 +1838,7 @@
   <div class="div_p">
     <p>The float property specifies whether or not a box (an element) should float.<br><br>
     <ul>
-      <li>Note 1: Absolutely positioned elements ignores the float property!</li>
+      <li>Note 1: Absolutely positioned elements ignore the float property.</li>
       <li>Note 2: Elements after a floating element will flow around it. To avoid this, use the clear property or the
         clearfix hack.</li>
     </ul>
@@ -2592,19 +2729,16 @@
   <h2 id="issues-with-the-import-rule">Issues with the @import rule</h2>
 
   <div class="div_p">
-    <p>Like most cool things in CSS, this one comes with a couple of warnings:<br><br></p>
+    <p>Three things to know before using it:<br><br></p>
 
     <p>
     <ul>
-      <li>The @import rule isn't recognized by the really old browsers out there… Netscape Navigator 4 skips over
-        @imports entirely, and Internet Explorer 4 ignores them if you don't use the (entirely optional, but generally
-        used) parentheses.</li>
-      <li>Your @imports must come before all other content in your CSS. And I mean all of your content. Even putting
-        comments before the @import tag will cause your imports to fail. So be sure to do your imports before you do
-        anything else.</li>
-      <li>Internet Explorer (you knew it'd come up eventually) doesn't deal well with specifying media types - it
-        chokes. Basically, IE (versions 4-7) try to read the media type like it was part of the file name, causing the
-        whole thing to come crashing down.</li>
+      <li>Every @import has to come before all other rules in the file. Only @charset and @layer may come above it.
+        Comments above it are fine. If a normal rule comes first, the browser skips the @import.</li>
+      <li>It makes pages load slower. The browser only finds an imported file after the file that imports it has
+        loaded, so the files load one after another. Several &lt;link&gt; tags load at the same time.</li>
+      <li>You can add a media type at the end, such as @import url("print.css") print;, and every current browser
+        supports it.</li>
     </ul>
     </p>
   </div>
@@ -2670,6 +2804,7 @@
     </div>
   </footer>
   <script src="js/clock.js"></script>
+  <script src="js/copy.js"></script>
 </body>
 
 </html>
